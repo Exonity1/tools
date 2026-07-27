@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TagMaster Pro - Waveform Editor & ID3 Tagger</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="glow-bg"></div>
+  
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="pulse-icon"><i class="fa-solid fa-compact-disc"></i></span>
+        <h1>TagMaster <span>Pro</span></h1>
+      </div>
+      <p class="subtitle">Next-Gen Client-Side Waveform MP3 Editor & ID3 Tagger</p>
+    </header>
+
+    <!-- Drop Zone (Initial State) -->
+    <div id="drop-zone" class="drop-zone-active">
+      <div class="drop-content">
+        <div class="drop-icon">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <h3>Drag & Drop MP3 File</h3>
+        <p>or click to browse your local computer</p>
+        <span class="file-spec">Supports .mp3 up to 100MB</span>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept=".mp3" hidden />
+
+    <!-- Main Dashboard Grid (Hidden until file loaded) -->
+    <div id="app-dashboard" class="dashboard-grid" style="display: none;">
+      
+      <!-- Left Panel: Waveform, Audio Controls & Effects -->
+      <section class="panel glass-panel editor-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-sliders"></i> Audio Editor</h2>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="reset-edits-btn" class="btn-text" style="display: none;"><i class="fa-solid fa-undo"></i> Reset Edits</button>
+            <button id="change-file-btn" class="btn-text"><i class="fa-solid fa-arrow-rotate-left"></i> Change File</button>
+          </div>
+        </div>
+
+        <div class="audio-info-bar">
+          <span id="loaded-file-name" class="file-name-label">filename.mp3</span>
+          <span id="audio-duration-badge" class="badge">00:00</span>
+        </div>
+
+        <!-- Waveform Container -->
+        <div class="waveform-wrapper">
+          <div id="waveform"></div>
+          <div id="waveform-timeline"></div>
+          
+          <!-- Waveform Loading Spinner -->
+          <div id="waveform-loader" class="waveform-loader" style="display: none;">
+            <div class="spinner"></div>
+            <span>Decoding audio samples...</span>
+          </div>
+        </div>
+
+        <!-- Waveform Controls -->
+        <div class="waveform-controls">
+          <div class="control-row">
+            <div class="play-controls">
+              <button id="play-btn" class="btn-circle btn-primary" title="Play/Pause (Space)">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button id="stop-btn" class="btn-circle btn-secondary" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+              <button id="loop-btn" class="btn-circle btn-secondary" title="Loop Selection">
+                <i class="fa-solid fa-repeat"></i>
+              </button>
+            </div>
+            
+            <div class="zoom-control">
+              <span class="zoom-icon"><i class="fa-solid fa-magnifying-glass-minus"></i></span>
+              <input type="range" id="zoom-slider" min="10" max="200" value="50" class="slider-range" />
+              <span class="zoom-icon"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+            </div>
+          </div>
+
+          <!-- Selection Metadata -->
+          <div class="time-meta-grid">
+            <div class="time-card">
+              <span class="time-label">Current Playhead</span>
+              <span id="time-current" class="time-value">0:00.00</span>
+            </div>
+            <div class="time-card highlighted">
+              <span class="time-label">Selection Start</span>
+              <span id="time-start" class="time-value">0:00.00</span>
+            </div>
+            <div class="time-card highlighted">
+              <span class="time-label">Selection End</span>
+              <span id="time-end" class="time-value">0:00.00</span>
+            </div>
+            <div class="time-card highlighted">
+              <span class="time-label">Selection Length</span>
+              <span id="time-length" class="time-value">0:00.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Actions (Trim / Cut) -->
+        <div class="action-section">
+          <h3><i class="fa-solid fa-scissors"></i> Cutting & Splicing</h3>
+          <div class="action-buttons-group">
+            <button id="btn-trim" class="btn-action btn-glow-purple">
+              <i class="fa-solid fa-crop"></i> <strong>Trim Selection</strong>
+              <span>Keep selection, discard rest</span>
+            </button>
+            <button id="btn-cut" class="btn-action btn-glow-orange">
+              <i class="fa-solid fa-scissors"></i> <strong>Cut Selection</strong>
+              <span>Remove selection, splice ends</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Audio Processing & Effects -->
+        <div class="effects-section">
+          <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Effects & Adjustments</h3>
+          <div class="effects-grid">
+            <div class="effect-control-card">
+              <label for="fade-in-input">Fade In (sec)</label>
+              <div class="number-input-wrapper">
+                <input type="number" id="fade-in-input" min="0" max="10" step="0.5" value="0" />
+                <span class="unit">s</span>
+              </div>
+            </div>
+            <div class="effect-control-card">
+              <label for="fade-out-input">Fade Out (sec)</label>
+              <div class="number-input-wrapper">
+                <input type="number" id="fade-out-input" min="0" max="10" step="0.5" value="0" />
+                <span class="unit">s</span>
+              </div>
+            </div>
+            <div class="effect-control-card span-2">
+              <div class="label-row">
+                <label for="volume-slider">Volume Gain</label>
+                <span id="volume-val">100%</span>
+              </div>
+              <input type="range" id="volume-slider" min="0" max="300" value="100" class="slider-range" />
+            </div>
+            <div class="effect-control-card span-2">
+              <div class="label-row">
+                <label for="speed-slider">Playback Speed</label>
+                <span id="speed-val">1.00x</span>
+              </div>
+              <input type="range" id="speed-slider" min="50" max="200" value="100" class="slider-range" />
+              <div class="checkbox-wrapper">
+                <input type="checkbox" id="bake-speed-checkbox" />
+                <label for="bake-speed-checkbox">Bake speed adjustment into exported file</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: ID3 Tag Editor & Artwork -->
+      <section class="panel glass-panel metadata-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-tags"></i> ID3 Tag Editor</h2>
+        </div>
+
+        <!-- Cover Art Upload & Preview -->
+        <div class="cover-art-section">
+          <div class="cover-art-container" id="cover-art-drop-zone">
+            <img id="cover-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111' /><circle cx='50' cy='50' r='15' fill='none' stroke='%23333' stroke-width='2' /><circle cx='50' cy='50' r='5' fill='%23333' /><path d='M30,80 Q50,60 70,80' stroke='%23333' stroke-width='2' fill='none' /></svg>" alt="Album Cover Preview" />
+            <div class="cover-overlay">
+              <i class="fa-solid fa-camera"></i>
+              <span>Drop Image Here or Click</span>
+            </div>
+            <input type="file" id="cover-input" accept="image/jpeg, image/png" hidden />
+          </div>
+          <div class="cover-actions">
+            <button id="upload-cover-btn" class="btn-small btn-secondary"><i class="fa-solid fa-upload"></i> Upload</button>
+            <button id="remove-cover-btn" class="btn-small btn-danger" style="display:none;"><i class="fa-solid fa-trash"></i> Remove</button>
+          </div>
+        </div>
+
+        <!-- Metadata Form -->
+        <form id="tag-form" class="metadata-form">
+          <div class="form-group">
+            <label for="title"><i class="fa-solid fa-heading"></i> Track Title</label>
+            <input type="text" id="title" placeholder="Title" />
+          </div>
+          
+          <div class="form-group">
+            <label for="artist"><i class="fa-solid fa-user"></i> Artist</label>
+            <input type="text" id="artist" placeholder="Artist" />
+          </div>
+
+          <div class="form-group">
+            <label for="album"><i class="fa-solid fa-record-vinyl"></i> Album</label>
+            <input type="text" id="album" placeholder="Album" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="year"><i class="fa-solid fa-calendar-days"></i> Year</label>
+              <input type="text" id="year" placeholder="YYYY" pattern="\d{4}" maxlength="4" />
+            </div>
+            <div class="form-group">
+              <label for="track"><i class="fa-solid fa-list-ol"></i> Track #</label>
+              <input type="text" id="track" placeholder="e.g. 5 or 05" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="genre"><i class="fa-solid fa-music"></i> Genre</label>
+            <input type="text" id="genre" placeholder="e.g. Synthwave, Rock, Pop" />
+          </div>
+
+          <div class="form-group">
+            <label for="comment"><i class="fa-solid fa-comment-dots"></i> Comments</label>
+            <input type="text" id="comment" placeholder="Add comment..." />
+          </div>
+
+          <button type="submit" id="save-btn" class="btn-large btn-glow-submit">
+            <i class="fa-solid fa-file-arrow-down"></i> <strong>Save & Export MP3</strong>
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Progress Modal / Overlay -->
+  <div id="progress-overlay" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div id="progress-spinner" class="progress-ring-container">
+        <!-- SVG Circular Progress -->
+        <svg class="progress-ring" width="120" height="120">
+          <circle class="progress-ring__background" stroke="#222" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+          <circle id="progress-ring-bar" class="progress-ring__circle" stroke="#a855f7" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+        </svg>
+        <span id="progress-percent" class="progress-value-label">0%</span>
+      </div>
+      <h3 id="progress-title">Processing Audio</h3>
+      <p id="progress-status">Preparing files...</p>
+      
+      <div class="modal-actions" id="progress-cancel-container" style="display: none;">
+        <button id="cancel-render-btn" class="btn-small btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+  <script src="https://unpkg.com/wavesurfer.js@7/dist/plugins/regions.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@4.0.0/dist/browser-id3-writer.js"></script>
+  
+  <!-- Main Script -->
+  <script src="script.js"></script>
+</body>
+</html>

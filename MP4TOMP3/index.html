@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MP4 zu MP3 direkt im Browser konvertieren.">
+    <title>MP4TOMP3</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="converter" aria-labelledby="app-title">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <i data-lucide="music-2"></i>
+            </span>
+            <div>
+              <p class="eyebrow">Frontend only</p>
+              <h1 id="app-title">MP4 zu MP3</h1>
+            </div>
+          </div>
+          <div class="privacy-pill">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>Lokal im Browser</span>
+          </div>
+        </header>
+
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <input id="fileInput" type="file" accept="video/mp4,.mp4">
+          <span class="drop-icon" aria-hidden="true">
+            <i data-lucide="file-audio"></i>
+          </span>
+          <span class="drop-title">MP4 hier ablegen</span>
+          <span class="drop-subtitle">oder auswaehlen</span>
+        </label>
+
+        <div class="file-card" id="fileCard" hidden>
+          <div class="file-info">
+            <i data-lucide="video" aria-hidden="true"></i>
+            <div>
+              <p id="fileName">Keine Datei</p>
+              <span id="fileMeta">0 MB</span>
+            </div>
+          </div>
+          <button class="icon-button" id="clearFileBtn" type="button" aria-label="Datei entfernen" title="Datei entfernen">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span>Bitrate</span>
+            <select id="bitrateSelect">
+              <option value="128">128 kbps</option>
+              <option value="192" selected>192 kbps</option>
+              <option value="256">256 kbps</option>
+              <option value="320">320 kbps</option>
+            </select>
+          </label>
+
+          <button class="primary-button" id="convertBtn" type="button" disabled>
+            <i data-lucide="wand-sparkles" aria-hidden="true"></i>
+            <span>Konvertieren</span>
+          </button>
+
+          <button class="icon-button" id="resetBtn" type="button" aria-label="Zuruecksetzen" title="Zuruecksetzen" disabled>
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+
+        <div class="progress-area" aria-live="polite">
+          <div class="status-row">
+            <span id="statusText">Bereit</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+
+        <a class="download-link" id="downloadLink" href="#" download hidden>
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span>MP3 laden</span>
+        </a>
+      </section>
+    </main>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
